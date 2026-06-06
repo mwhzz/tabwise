@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+  <title>TabWise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"/>
+  <link rel="stylesheet" href="newtab.css"/>
+</head>
+<body>
+
+<div class="rainbow-bar"></div>
+
+<div class="body-row">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo-wrap">
+      <div class="logo-mark">⚡</div>
+      <span class="logo-text">tab<em>wise</em></span>
+    </div>
+
+    <div class="theme-toggle" id="theme-toggle">
+      <span class="theme-opt active" data-t="dark">🌙 Dark</span>
+      <span class="theme-opt" data-t="light">☀️ Light</span>
+    </div>
+
+    <div class="sidebar-label">SPACES</div>
+    <div id="space-list"></div>
+    <button class="add-space-btn" id="add-space-btn">＋ New space</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="page-title">Work</h1>
+        <span class="col-badge" id="col-badge"></span>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="search-input" placeholder="Search..."/>
+        </div>
+        <button class="save-btn" id="save-tabs-btn">＋ Save Tabs</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="grid" id="grid"></div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="tab-panel" id="tab-panel">
+    <div class="tp-header">
+      <span class="tp-title">OPEN TABS</span>
+      <button class="tp-close" id="tp-close">✕</button>
+    </div>
+    <div class="tp-body" id="tp-body"></div>
+  </aside>
+
+</div>
+
+<!-- FAB when panel closed -->
+<button class="tp-fab hidden" id="tp-open">
+  <span>📑</span>
+  <span class="tp-fab-label">Tabs</span>
+</button>
+
+<!-- MODALS -->
+<div class="overlay hidden" id="col-modal">
+  <div class="modal">
+    <div class="modal-title" id="col-modal-title">New Collection</div>
+    <input class="m-input" type="text" id="col-name" placeholder="Collection name..."/>
+    <p class="m-label">Icon</p>
+    <div class="emoji-grid" id="emoji-row"></div>
+    <p class="m-label">Color</p>
+    <div class="swatch-row" id="card-color-row"></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="col-cancel">Cancel</button>
+      <button class="btn-primary" id="col-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="link-modal">
+  <div class="modal">
+    <div class="modal-title">Add Link</div>
+    <input class="m-input" type="text" id="link-url" placeholder="https://..."/>
+    <input class="m-input" type="text" id="link-title" placeholder="Label (optional)"/>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="link-cancel">Cancel</button>
+      <button class="btn-primary" id="link-save">Add</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="tabs-modal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-title">Save Open Tabs</div>
+    <div class="tab-checklist" id="tab-list"></div>
+    <select class="m-select" id="tabs-col-sel"></select>
+    <p class="m-label" style="margin:8px 0 6px">or new collection:</p>
+    <input class="m-input" type="text" id="tabs-new-col" placeholder="Collection name..."/>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="tabs-cancel">Cancel</button>
+      <button class="btn-primary" id="tabs-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="space-modal">
+  <div class="modal">
+    <div class="modal-title">New Space</div>
+    <input class="m-input" type="text" id="space-name" placeholder="Space name..."/>
+    <p class="m-label">Color</p>
+    <div class="swatch-row" id="swatch-row"></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="space-cancel">Cancel</button>
+      <button class="btn-primary" id="space-save">Create</button>
+    </div>
+  </div>
+</div>
+
+<script src="newtab.js"></script>
+</body>
+</html>
