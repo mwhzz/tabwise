@@ -52,7 +52,7 @@
 
 1. Download or clone this repo
    ```bash
-   git clone https://github.com/YOUR_USERNAME/tabwise.git
+   git clone https://github.com/mwhzz/tabwise.git
    ```
 
 2. Open Chrome and go to:
@@ -122,7 +122,7 @@ Contributions are welcome! Here's how:
 
 ## 📝 License
 
-MIT © [Your Name](https://github.com/YOUR_USERNAME)
+MIT © [Zawad](https://github.com/mwhzz)
 
 See [LICENSE](LICENSE) for details.
 
