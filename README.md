@@ -122,7 +122,7 @@ Contributions are welcome! Here's how:
 
 ## 📝 License
 
-MIT © [Zawad](https://github.com/mwhzz)
+MIT © [Mwhzz](https://github.com/mwhzz)
 
 See [LICENSE](LICENSE) for details.
 
@@ -132,6 +132,6 @@ See [LICENSE](LICENSE) for details.
 
 Made with ❤️ as a free alternative to Toby
 
-**[⭐ Star this repo](https://github.com/YOUR_USERNAME/tabwise)** if you find it useful!
+**[⭐ Star this repo](https://github.com/mwhzz/tabwise)** if you find it useful!
 
 </div>

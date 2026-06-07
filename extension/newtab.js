@@ -390,10 +390,197 @@ document.getElementById('space-name').addEventListener('keydown',function(e){if(
 load(function(){
   if(!D.activeSpaceId&&D.spaces.length)D.activeSpaceId=D.spaces[0].id;
   if(D.rpOpen===undefined)D.rpOpen=true;
+  if(D.todoPanelOpen===undefined)D.todoPanelOpen=true;
   if(D.theme===undefined)D.theme='dark';
-  // ensure order field exists
   D.collections.forEach(function(c,i){if(c.order===undefined)c.order=i;});
   applyTheme(D.theme);
   render();
   renderPanel();
+  // init todo panel state
+  var tp=document.getElementById('todo-panel');
+  var tf=document.getElementById('todo-open-fab');
+  if(D.todoPanelOpen){tp.classList.remove('closed');tf.classList.add('hidden');}
+  else{tp.classList.add('closed');tf.classList.remove('hidden');}
+  // load todos then render
+  loadTodos(function(){
+    seedTodosIfEmpty();
+    renderTodos();
+  });
 });
+
+// ════════════════════════════════════════
+// TODO PANEL
+// ════════════════════════════════════════
+
+var TODO_KEY = 'tabwiseTodos';
+var todos = [];
+var activeFilter = 'all';
+var selectedTag = 'work';
+var filterBarOpen = false;
+
+function saveTodos() {
+  chrome.storage.local.set({ tabwiseTodos: todos });
+}
+function loadTodos(cb) {
+  chrome.storage.local.get('tabwiseTodos', function(r) {
+    if (r && r.tabwiseTodos) todos = r.tabwiseTodos;
+    cb();
+  });
+}
+
+function todaySections() {
+  var today = new Date(); today.setHours(0,0,0,0);
+  var week = new Date(today); week.setDate(week.getDate() + 7);
+  var sections = { today: [], week: [], later: [] };
+  todos.forEach(function(t) {
+    var d = t.dueDate ? new Date(t.dueDate) : null;
+    if (!d || d <= today) sections.today.push(t);
+    else if (d <= week) sections.week.push(t);
+    else sections.later.push(t);
+  });
+  return sections;
+}
+
+function filteredTodos(list) {
+  if (activeFilter === 'all') return list;
+  return list.filter(function(t) { return t.tag === activeFilter; });
+}
+
+function renderTodos() {
+  var body = document.getElementById('todo-body');
+  body.innerHTML = '';
+
+  var allVisible = filteredTodos(todos);
+  var pending = allVisible.filter(function(t) { return !t.done; }).length;
+  var countEl = document.getElementById('todo-count');
+  countEl.textContent = pending > 0 ? pending : '';
+  countEl.style.display = pending > 0 ? 'inline' : 'none';
+
+  if (!todos.length) {
+    var em = document.createElement('div'); em.className = 'todo-empty';
+    em.innerHTML = '<div class="todo-empty-ico">✅</div><div class="todo-empty-txt">No tasks yet.<br>Add one below!</div>';
+    body.appendChild(em); return;
+  }
+
+  var sections = todaySections();
+  var groups = [
+    { label: 'Today', items: filteredTodos(sections.today) },
+    { label: 'This week', items: filteredTodos(sections.week) },
+    { label: 'Later', items: filteredTodos(sections.later) },
+  ];
+
+  var anyShown = false;
+  groups.forEach(function(g) {
+    if (!g.items.length) return;
+    anyShown = true;
+    var lbl = document.createElement('div'); lbl.className = 'todo-section-label';
+    lbl.textContent = g.label; body.appendChild(lbl);
+
+    g.items.forEach(function(todo) {
+      var row = document.createElement('div'); row.className = 'todo-item';
+
+      var chk = document.createElement('div');
+      chk.className = 'todo-check' + (todo.done ? ' done' : '');
+      chk.addEventListener('click', function(e) {
+        e.stopPropagation();
+        todo.done = !todo.done;
+        saveTodos(); renderTodos();
+      });
+
+      var right = document.createElement('div'); right.className = 'todo-right';
+      var txt = document.createElement('div');
+      txt.className = 'todo-text' + (todo.done ? ' done' : '');
+      txt.textContent = todo.text;
+
+      right.appendChild(txt);
+
+      if (todo.tag && todo.tag !== 'none') {
+        var meta = document.createElement('div'); meta.className = 'todo-meta';
+        var badge = document.createElement('span');
+        badge.className = 'todo-tag-badge tag-' + todo.tag;
+        badge.textContent = todo.tag.charAt(0).toUpperCase() + todo.tag.slice(1);
+        meta.appendChild(badge); right.appendChild(meta);
+      }
+
+      var del = document.createElement('button'); del.className = 'todo-del'; del.textContent = '✕';
+      del.addEventListener('click', function(e) {
+        e.stopPropagation();
+        todos = todos.filter(function(t) { return t.id !== todo.id; });
+        saveTodos(); renderTodos();
+      });
+
+      row.appendChild(chk); row.appendChild(right); row.appendChild(del);
+      body.appendChild(row);
+    });
+  });
+
+  if (!anyShown) {
+    var em2 = document.createElement('div'); em2.className = 'todo-empty';
+    em2.innerHTML = '<div class="todo-empty-ico">🔍</div><div class="todo-empty-txt">No tasks match this filter.</div>';
+    body.appendChild(em2);
+  }
+}
+
+// add task
+function addTodo() {
+  var inp = document.getElementById('todo-inp');
+  var text = inp.value.trim(); if (!text) return;
+  todos.unshift({ id: Date.now().toString(36), text: text, tag: selectedTag, done: false, dueDate: null });
+  saveTodos(); renderTodos();
+  inp.value = ''; inp.focus();
+}
+
+document.getElementById('todo-add-btn').addEventListener('click', addTodo);
+document.getElementById('todo-inp').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') addTodo();
+});
+
+// tag selection
+document.querySelectorAll('.tag-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    selectedTag = btn.dataset.tag;
+    document.querySelectorAll('.tag-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+  });
+});
+
+// filter bar toggle
+document.getElementById('todo-filter-btn').addEventListener('click', function() {
+  filterBarOpen = !filterBarOpen;
+  var bar = document.getElementById('todo-filter-bar');
+  bar.classList.toggle('hidden', !filterBarOpen);
+});
+
+// filter chips
+document.querySelectorAll('.filter-chip').forEach(function(chip) {
+  chip.addEventListener('click', function() {
+    activeFilter = chip.dataset.filter;
+    document.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('active'); });
+    chip.classList.add('active');
+    renderTodos();
+  });
+});
+
+// todo panel open/close
+function setTodoPanelOpen(open) {
+  D.todoPanelOpen = open; save();
+  var panel = document.getElementById('todo-panel');
+  var fab = document.getElementById('todo-open-fab');
+  if (open) { panel.classList.remove('closed'); fab.classList.add('hidden'); }
+  else { panel.classList.add('closed'); fab.classList.remove('hidden'); }
+}
+document.getElementById('todo-panel-close').addEventListener('click', function() { setTodoPanelOpen(false); });
+document.getElementById('todo-open-fab').addEventListener('click', function() { setTodoPanelOpen(true); });
+
+// ── seed sample todos on first run ───────────────────────────────────────────
+function seedTodosIfEmpty() {
+  if (todos.length) return;
+  todos = [
+    { id: 'seed1', text: 'Review Figma designs',        tag: 'work',     done: true,  dueDate: null },
+    { id: 'seed2', text: 'Push staging deploy',          tag: 'urgent',   done: false, dueDate: null },
+    { id: 'seed3', text: 'Reply to client email',        tag: 'work',     done: false, dueDate: null },
+    { id: 'seed4', text: 'Set up analytics dashboard',   tag: 'work',     done: false, dueDate: null },
+    { id: 'seed5', text: 'Finish Udemy course',          tag: 'personal', done: false, dueDate: null },
+  ];
+  saveTodos();
+}

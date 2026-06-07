@@ -20,12 +20,10 @@
       <div class="logo-mark">⚡</div>
       <span class="logo-text">tab<em>wise</em></span>
     </div>
-
     <div class="theme-toggle" id="theme-toggle">
       <span class="theme-opt active" data-t="dark">🌙 Dark</span>
       <span class="theme-opt" data-t="light">☀️ Light</span>
     </div>
-
     <div class="sidebar-label">SPACES</div>
     <div id="space-list"></div>
     <button class="add-space-btn" id="add-space-btn">＋ New space</button>
@@ -46,16 +44,51 @@
         <button class="save-btn" id="save-tabs-btn">＋ Save Tabs</button>
       </div>
     </div>
-
     <div class="content">
       <div class="grid" id="grid"></div>
     </div>
   </main>
 
-  <!-- RIGHT PANEL -->
+  <!-- TODO PANEL -->
+  <aside class="todo-panel" id="todo-panel">
+    <div class="tp-head">
+      <div class="tp-head-left">
+        <span class="tp-title">TO-DO</span>
+        <span class="todo-count" id="todo-count"></span>
+      </div>
+      <div class="tp-head-right">
+        <button class="tp-icon-btn" id="todo-filter-btn" title="Filter">⊟</button>
+        <button class="tp-icon-btn tp-close-btn" id="todo-panel-close" title="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="todo-filter-bar hidden" id="todo-filter-bar">
+      <button class="filter-chip active" data-filter="all">All</button>
+      <button class="filter-chip" data-filter="work">Work</button>
+      <button class="filter-chip" data-filter="personal">Personal</button>
+      <button class="filter-chip" data-filter="urgent">Urgent</button>
+    </div>
+
+    <div class="todo-body" id="todo-body"></div>
+
+    <div class="todo-input-wrap">
+      <div class="todo-input-row">
+        <input class="todo-inp" id="todo-inp" placeholder="Add a task..." autocomplete="off"/>
+        <button class="todo-add-btn" id="todo-add-btn">＋</button>
+      </div>
+      <div class="todo-tag-row">
+        <button class="tag-btn active" data-tag="work">Work</button>
+        <button class="tag-btn" data-tag="personal">Personal</button>
+        <button class="tag-btn" data-tag="urgent">Urgent</button>
+        <button class="tag-btn" data-tag="none">No tag</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- OPEN TABS PANEL -->
   <aside class="tab-panel" id="tab-panel">
     <div class="tp-header">
-      <span class="tp-title">OPEN TABS</span>
+      <span class="tp-title2">OPEN TABS</span>
       <button class="tp-close" id="tp-close">✕</button>
     </div>
     <div class="tp-body" id="tp-body"></div>
@@ -63,11 +96,15 @@
 
 </div>
 
-<!-- FAB when panel closed -->
-<button class="tp-fab hidden" id="tp-open">
-  <span>📑</span>
-  <span class="tp-fab-label">Tabs</span>
-</button>
+<!-- FABs when panels closed -->
+<div class="fab-stack" id="fab-stack">
+  <button class="panel-fab hidden" id="todo-open-fab" title="Show To-do">
+    <span>✓</span><span class="fab-lbl">Tasks</span>
+  </button>
+  <button class="panel-fab hidden" id="tp-open" title="Show Open Tabs">
+    <span>📑</span><span class="fab-lbl">Tabs</span>
+  </button>
+</div>
 
 <!-- MODALS -->
 <div class="overlay hidden" id="col-modal">
